@@ -1,0 +1,125 @@
+// Schema Prisma — Webtoon Reader API
+// Base de donnees : PostgreSQL
+// Doc : https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  CREATOR
+}
+
+enum SeriesStatus {
+  ONGOING
+  COMPLETED
+  HIATUS
+}
+
+enum SyncAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String?  @unique
+  username     String
+  passwordHash String?
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  libraries Library[]
+  syncLogs  SyncLog[]
+
+  @@index([email])
+}
+
+model Library {
+  id            String  @id @default(uuid()) @db.Uuid
+  userId        String? @db.Uuid
+  name          String
+  isPublic      Boolean @default(false)
+  coverImageURL String?
+
+  user   User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series Series[]
+
+  @@index([userId])
+}
+
+model Series {
+  id            String       @id @default(uuid()) @db.Uuid
+  libraryId     String?      @db.Uuid
+  title         String
+  description   String?
+  author        String?
+  genre         String?
+  coverImageURL String?
+  status        SeriesStatus @default(ONGOING)
+  externalUrl   String?
+  isLocal       Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  library  Library?  @relation(fields: [libraryId], references: [id], onDelete: SetNull)
+  chapters Chapter[]
+
+  @@index([libraryId])
+  @@index([title])
+}
+
+model Chapter {
+  id            String   @id @default(uuid()) @db.Uuid
+  seriesId      String   @db.Uuid
+  number        Float
+  title         String?
+  pageCount     Int      @default(0)
+  localFilePath String?
+  cloudFileKey  String?
+  readProgress  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  series Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  pages  Page[]
+
+  @@unique([seriesId, number])
+  @@index([seriesId])
+}
+
+model Page {
+  id            String  @id @default(uuid()) @db.Uuid
+  chapterId     String  @db.Uuid
+  pageNumber    Int
+  localFilePath String?
+  cloudFileKey  String?
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, pageNumber])
+  @@index([chapterId])
+}
+
+model SyncLog {
+  id           String     @id @default(uuid()) @db.Uuid
+  userId       String?    @db.Uuid
+  entityId     String     @db.Uuid
+  action       SyncAction
+  timestamp    DateTime   @default(now())
+  conflictData Json?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([entityId])
+}
