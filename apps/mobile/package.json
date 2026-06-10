@@ -1,0 +1,31 @@
+{
+  "name": "@webtoon/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application mobile Expo / React Native pour Webtoon Reader (squelette).",
+  "main": "index.ts",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "build": "echo \"(mobile) build via Expo EAS — voir phases ulterieures\" && exit 0",
+    "lint": "eslint \"**/*.{ts,tsx}\" --ignore-pattern node_modules",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "echo \"(mobile) tests a venir\" && exit 0"
+  },
+  "dependencies": {
+    "@webtoon/shared": "*",
+    "expo": "~51.0.28",
+    "expo-status-bar": "~1.12.1",
+    "react": "18.2.0",
+    "react-native": "0.74.5"
+  },
+  "devDependencies": {
+    "@types/react": "~18.2.79",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react": "^7.35.0",
+    "typescript": "~5.3.3"
+  }
+}

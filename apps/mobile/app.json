@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Webtoon Reader",
+    "slug": "webtoon-reader",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "webtoon",
+    "splash": {
+      "backgroundColor": "#121212"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.webtoon.reader"
+    },
+    "android": {
+      "package": "com.webtoon.reader",
+      "adaptiveIcon": {
+        "backgroundColor": "#121212"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
